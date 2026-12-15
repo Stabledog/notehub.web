@@ -3104,7 +3104,7 @@ function showCopyMenu(btn: HTMLElement, nhUrl: string, ghUrl: string): void {
 
 // Hardcoded on purpose (issue #3): a short list beats a full emoji catalogue.
 // Order matters — position N is picked with digit key N (10th is 0).
-const INSERT_ICONS = ['🎫', '🚀', '➡️', '✅', '❌', '⚠️', '❓', '💡', '📌', '⭐'];
+const INSERT_ICONS = ['🎫', '🚀', '➡️', '✅', '⏰', '⚠️', '❓', '💡', '📌', '⭐'];
 
 function showIconPalette(): void {
   document.querySelector('.icon-palette')?.remove();
