@@ -4,6 +4,12 @@
   box-sizing: border-box;
 }
 
+/* Form controls default to a fixed 13.33px; this is the same size at 100%
+   but scales with the text-size setting (#9). Rules that set their own size win. */
+button, input, select, textarea {
+  font-size: 0.8333rem;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: #1e1e2e;
@@ -50,7 +56,8 @@ body {
   color: #a6adc8;
 }
 
-.auth-screen input {
+.auth-screen input,
+.auth-screen select {
   padding: 0.5rem;
   background: #313244;
   border: 1px solid #45475a;
@@ -59,7 +66,8 @@ body {
   font-size: 1rem;
 }
 
-.auth-screen input:focus {
+.auth-screen input:focus,
+.auth-screen select:focus {
   outline: none;
   border-color: #89b4fa;
 }
@@ -110,6 +118,7 @@ body {
 .note-list-screen header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
   padding: 1rem 1rem 0;
 }
@@ -123,6 +132,7 @@ body {
   margin-left: auto;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
   font-size: 0.875rem;
   color: #a6adc8;
@@ -144,6 +154,7 @@ body {
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   padding: 1rem 1rem 0;
 }
@@ -152,6 +163,13 @@ body {
   flex: 1;
   overflow-y: auto;
   padding: 0 1rem;
+  container-type: inline-size;
+}
+
+/* Narrow list (sidebar, or a large text size): drop the informational
+   columns so the title keeps its room. In rem, so it tracks the text size. */
+@container (max-width: 32rem) {
+  .col-updated, .col-repo { display: none; }
 }
 
 #notes-container thead {
@@ -163,6 +181,8 @@ body {
 
 .note-list-footer {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
   gap: 1.5rem;
   padding: 0.5rem 1rem;
   border-top: 1px solid #313244;
@@ -184,6 +204,7 @@ body {
 
 .toolbar button {
   padding: 0.375rem 1rem;
+  white-space: nowrap;
   background: #89b4fa;
   color: #1e1e2e;
   border: none;
@@ -232,6 +253,9 @@ thead th {
 .note-row td:nth-child(2) {
   overflow: hidden;
   text-overflow: ellipsis;
+  /* With max-width 0 the title column takes what's left instead of growing
+     to fit its text, so long titles truncate rather than widen the table. */
+  max-width: 0;
 }
 
 .note-row:hover {
@@ -406,7 +430,8 @@ thead th {
 
 #note-title-container {
   flex: 1;
-  min-width: 0;
+  /* Room for a readable title; past this the header buttons wrap (#9). */
+  min-width: 8rem;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -726,7 +751,7 @@ thead th {
 .attachment-panel-version {
   margin-left: auto;
   margin-right: 0.5rem;
-  font-size: 10px;
+  font-size: 0.625rem;
   color: #6c7086;
   white-space: nowrap;
 }
@@ -1194,7 +1219,7 @@ thead th {
   position: fixed;
   bottom: 10px;
   right: 60px;
-  font-size: 10px;
+  font-size: 0.625rem;
   pointer-events: none;
   z-index: 9999;
   color: #fff;

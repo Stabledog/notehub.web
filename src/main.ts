@@ -1,6 +1,9 @@
 import './style.css';
 import { init } from './app';
 import { APP_VERSION, BUILD_HASH } from './version';
+import { applyUiScale } from './ui-scale';
+
+applyUiScale();
 
 const badge = document.createElement('span');
 badge.className = 'version-badge';

@@ -2,6 +2,7 @@ import { validateToken, repoExists, searchNotes, getNote, updateNote, createNote
 import { logError, logWarn, logInfo, createLogViewer } from './logging-client';
 import { parseHash, buildHash, navigate, replaceRoute, startRouter, type Route } from './router';
 import { getThumb, putThumb } from './thumb-cache';
+import { UI_SCALES, getUiScale, setUiScale } from './ui-scale';
 
 
 const LS_TOKEN = 'notehub:token';
@@ -299,6 +300,10 @@ function showSettings(error?: string): void {
         <label>Pinned Issue Number <span style="color:#6c7086">(optional)</span>
           <input type="number" id="settings-pinned" value="${savedPinned?.number ?? ''}" placeholder="e.g. 7" min="1" />
         </label>
+        <label>Text size <span style="color:#6c7086">(this device, applies at once)</span>
+          <select id="settings-ui-scale">${UI_SCALES.map(p =>
+            `<option value="${p}"${p === getUiScale() ? ' selected' : ''}>${p}%</option>`).join('')}</select>
+        </label>
         <div class="settings-actions">
           <button type="submit">Save &amp; Continue</button>
           ${canCancel ? '<button type="button" id="settings-cancel">Cancel</button>' : ''}
@@ -306,6 +311,10 @@ function showSettings(error?: string): void {
       </form>
     </div>
   `;
+
+  document.getElementById('settings-ui-scale')!.addEventListener('change', (e) => {
+    setUiScale(Number((e.target as HTMLSelectElement).value));
+  });
 
   if (canCancel) {
     const cancelBack = () => showNoteList();
@@ -675,7 +684,7 @@ async function showNoteList(): Promise<void> {
 
     container.innerHTML = `
       <table>
-        <thead><tr><th></th><th>Title</th><th>#</th><th></th><th>Context</th><th>Updated</th><th>Repo</th></tr></thead>
+        <thead><tr><th></th><th>Title</th><th>#</th><th></th><th>Context</th><th class="col-updated">Updated</th><th class="col-repo">Repo</th></tr></thead>
         <tbody>
           ${matches.map((m, i) => `
             <tr class="note-row" data-index="${m.index}" data-result-index="${i}">
@@ -684,8 +693,8 @@ async function showNoteList(): Promise<void> {
               <td>${m.note.number}</td>
               <td></td>
               <td class="search-context">${m.context}</td>
-              <td>${new Date(m.note.updated_at).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })}</td>
-              <td><span title="${escapeAttr(m.note.owner)}/${escapeAttr(m.note.repo)}">${escapeHtml(m.note.repo)}</span></td>
+              <td class="col-updated">${new Date(m.note.updated_at).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })}</td>
+              <td class="col-repo"><span title="${escapeAttr(m.note.owner)}/${escapeAttr(m.note.repo)}">${escapeHtml(m.note.repo)}</span></td>
             </tr>
           `).join('')}
         </tbody>
@@ -826,7 +835,7 @@ async function showNoteList(): Promise<void> {
 
     container.innerHTML = `
       <table>
-        <thead><tr><th></th><th>Title</th><th>#</th><th></th><th>Updated</th><th></th><th>Repo</th></tr></thead>
+        <thead><tr><th></th><th>Title</th><th>#</th><th></th><th class="col-updated">Updated</th><th></th><th class="col-repo">Repo</th></tr></thead>
         <tbody>
           ${notesList.map((n, i) => `
             <tr class="note-row${overlayPendingKeys.has(noteKey(n)) ? ' note-row-recent' : ''}" data-index="${i}"${overlayPendingKeys.has(noteKey(n)) ? ` title="Recently moved — GitHub's search index is catching up"` : ''}>
@@ -834,9 +843,9 @@ async function showNoteList(): Promise<void> {
               <td>${escapeHtml(n.title)}<span class="attachment-count-badge" data-owner="${escapeAttr(n.owner)}" data-repo="${escapeAttr(n.repo)}" data-issue="${n.number}"></span></td>
               <td><a href="${escapeAttr(issueUrl(state!.host, n.owner, n.repo, n.number))}" target="${hashTarget(issueUrl(state!.host, n.owner, n.repo, n.number))}" class="issue-link" onclick="event.stopPropagation()">${n.number}</a></td>
               <td><button class="copy-url-btn" data-index="${i}" title="Copy URL">${clipboardIcon}</button></td>
-              <td>${new Date(n.updated_at).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })}</td>
+              <td class="col-updated">${new Date(n.updated_at).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })}</td>
               <td><button class="context-menu-btn" data-index="${i}" title="More actions">&#x2026;</button></td>
-              <td><span title="${escapeAttr(n.owner)}/${escapeAttr(n.repo)}">${escapeHtml(n.repo)}</span></td>
+              <td class="col-repo"><span title="${escapeAttr(n.owner)}/${escapeAttr(n.repo)}">${escapeHtml(n.repo)}</span></td>
             </tr>
           `).join('')}
         </tbody>
