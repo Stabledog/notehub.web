@@ -69,6 +69,10 @@ Right-clicking a row/tile opens a context menu (appended to `<body>`, fixed-posi
 
 `Ctrl+.` (either vim mode), the `:icon` ex command, or the smiley header button opens a small popup of hardcoded icons (`INSERT_ICONS` in `app.ts`, kept deliberately short — issue #3). Digit keys `1`–`9`/`0` insert by position; `h`/`l`/arrows + `Enter` also work; `Esc` cancels. Insertion goes through `veditor.insertAtCursor` and focus returns to the body editor, so insert mode is preserved. To change the set, edit the array — order defines the digit keys.
 
+## Text size (UI scale)
+
+Settings has a **Text size** dropdown (90/100/110/125/150%, issue #9). `ui-scale.ts` stores it per device in `localStorage` (`notehub:uiScale`; absent = 100%) and applies it by setting the root `font-size`, in `main.ts` before the first render. It works because the stylesheet sizes text in `rem`: keep new sizes in `rem`, not `px`. Form controls get a `0.8333rem` default (the browser's 13.33px at 100%) so they scale too. Narrow layouts (sidebar, large sizes): the note list hides the Updated and Repo columns via a `rem` container query, titles truncate with an ellipsis, and the header, toolbar and footer wrap. The editor body's font is veditor's (fixed 14px) and isn't affected.
+
 ## Git & Remote
 
 - Main branch: `main`
